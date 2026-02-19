@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Fridge Inventory</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧊</text></svg>">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}?v=6.6">
+</head>
+<body>
+    <!-- Main Layout with Sidebar -->
+    <div class="app-container">
+        <!-- Left Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1>🧊 Fridge</h1>
+                <p>Inventory Manager</p>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <button class="nav-item active" data-view="fridge">
+                    <span class="icon">❄️</span>
+                    <span>Fridge View</span>
+                </button>
+                <button class="nav-item" data-view="overview">
+                    <span class="icon">📊</span>
+                    <span>Overview</span>
+                </button>
+                <button class="nav-item" data-view="all-items">
+                    <span class="icon">📋</span>
+                    <span>All Items</span>
+                </button>
+                <button class="nav-item" data-view="bags">
+                    <span class="icon">🛍️</span>
+                    <span>All Bags</span>
+                </button>
+            </nav>
+
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Fridge View -->
+            <div id="view-fridge" class="view-panel active">
+                <div class="content-left">
+                    <h2>Shelves</h2>
+                    <div class="compartments-list" id="compartments-list">
+                        <!-- Shelf buttons will be inserted here -->
+                    </div>
+                </div>
+                
+                <div class="content-right">
+                    <div id="compartment-details">
+                        <div class="empty-compartment">
+                            <h2>Select a compartment</h2>
+                            <p class="empty-message">Click on a compartment to view its contents</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Overview View -->
+            <div id="view-overview" class="view-panel">
+                <div class="full-width-content">
+                    <div class="overview-header">
+                        <h2>Fridge Overview</h2>
+                        <div class="overview-toggle-buttons">
+                            <button class="overview-toggle-btn active" data-mode="grouped">Grouped by Shelf</button>
+                            <button class="overview-toggle-btn" data-mode="aggregated">Aggregated Totals</button>
+                        </div>
+                    </div>
+                    <div id="overview-content">
+                        <!-- Overview content will be dynamically inserted here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- All Items View -->
+            <div id="view-all-items" class="view-panel">
+                <div class="full-width-content">
+                    <h2>All Ingredients</h2>
+                    <div id="all-items-list" class="items-grid">
+                        <!-- All items will be dynamically inserted here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bags View -->
+            <div id="view-bags" class="view-panel">
+                <div class="full-width-content">
+                    <div class="bags-header">
+                        <h2>All Bags in Fridge</h2>
+                    </div>
+                    
+                    <p style="color: var(--text-secondary); margin-bottom: 2rem;">
+                        These are the bags currently stored in your fridge compartments. To create a new bag, go to a compartment and click "+ Add Bag".
+                    </p>
+
+                    <div id="bags-container" class="bags-grid">
+                        <!-- Bags will be dynamically inserted here -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Quick Add Item Modal -->
+    <div id="quick-add-modal" class="modal" style="display: none;">
+        <div class="modal-overlay" onclick="closeQuickAddModal()"></div>
+        <div class="modal-dialog modal-small">
+            <div class="modal-header">
+                <h3>Quick Add Item</h3>
+                <button class="close-btn" onclick="closeQuickAddModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="quick-add-form">
+                    <div class="form-group">
+                        <label for="quick-item-name">Item Name * <span style="color: var(--text-secondary); font-weight: normal;">(Start typing to search)</span></label>
+                        <div class="autocomplete-container">
+                            <input type="text" id="quick-item-name" placeholder="Type to search or enter new item..." required autocomplete="off">
+                            <div id="quick-item-autocomplete" class="autocomplete-dropdown"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="quick-item-quantity">Quantity *</label>
+                        <input type="number" id="quick-item-quantity" min="1" value="1" required>
+                    </div>
+                    
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" onclick="closeQuickAddModal()">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Add Item</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Bag Modal -->
+    <div id="create-bag-modal" class="modal" style="display: none;">
+        <div class="modal-overlay" onclick="closeCreateBagModal()"></div>
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3>Create New Bag</h3>
+                <button class="close-btn" onclick="closeCreateBagModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="create-bag-form">
+                    <div class="form-group">
+                        <label for="new-bag-name">Bag Name * <span style="color: var(--text-secondary); font-weight: normal;">(Start typing to load template)</span></label>
+                        <div class="autocomplete-container">
+                            <input type="text" id="new-bag-name" placeholder='Type to search templates or create new...' required autocomplete="off">
+                            <div id="bag-name-autocomplete" class="autocomplete-dropdown"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="new-bag-description">Description (optional)</label>
+                        <input type="text" id="new-bag-description" placeholder="What's in this bag?">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="new-bag-quantity">Number of Bags *</label>
+                        <input type="number" id="new-bag-quantity" min="1" value="1" required style="width: 100px;">
+                        <p style="color: var(--text-secondary); font-size: 0.875rem; margin: 0.5rem 0 0 0;">Create multiple identical bags with the same ingredients</p>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Ingredients in Bag</label>
+                        <div id="bag-ingredients-list" style="margin-bottom: 1rem;">
+                            <!-- Ingredients will be added here -->
+                        </div>
+                        
+                        <div style="display: flex; gap: 0.5rem;">
+                            <div class="autocomplete-container" style="flex: 2;">
+                                <input type="text" id="bag-ingredient-name" placeholder="Start typing to search..." style="width: 100%;" autocomplete="off">
+                                <div id="bag-ingredient-autocomplete" class="autocomplete-dropdown"></div>
+                            </div>
+                            <input type="number" id="bag-ingredient-qty" placeholder="Qty" min="1" value="1" style="flex: 1;">
+                            <button type="button" class="btn btn-secondary" onclick="addIngredientToBagList()" style="padding: 0.5rem 1rem;">+ Add</button>
+                        </div>
+                    </div>
+                    
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" onclick="closeCreateBagModal()">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Create Bag</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}?v=6.0"></script>
+</body>
+</html>
